@@ -1,7 +1,7 @@
 export const FREE_FIRE_UID_MIN_LENGTH = 6;
 export const FREE_FIRE_UID_MAX_LENGTH = 12;
 export function sanitizeFreeFireUid(value) {
-    return value.replace(/[^\d]/g, "").trim();
+    return String(value || "").replace(/[^\d]/g, "").trim();
 }
 export function validateFreeFireUid(value) {
     const uid = sanitizeFreeFireUid(value);
@@ -30,6 +30,9 @@ export async function verifyFreeFireUid(uid, signal) {
     const payload = (await response.json().catch(() => null));
     if (!payload || typeof payload !== "object") {
         throw new Error("Verification service unavailable. Try again later.");
+    }
+    if (payload.success && payload.player && typeof payload.player === "object") {
+        payload.player.uid = sanitizeFreeFireUid(payload.player.uid || uid);
     }
     return payload;
 }

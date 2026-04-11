@@ -255,6 +255,21 @@ async function requestProvider(provider, uid) {
   }
 }
 
+function buildSuccessResponse(baseResult, providerName, startedAt) {
+  const nowIso = new Date().toISOString();
+  const durationMs = Math.max(0, Date.now() - startedAt);
+
+  return {
+    ...baseResult,
+    provider: providerName,
+    meta: {
+      realtime: true,
+      fetchedAt: nowIso,
+      durationMs,
+    },
+  };
+}
+
 async function requestPackageProfile(uid) {
   const timeoutMs = getTimeoutMs();
   const credentials = getPackageCredentials();
@@ -281,6 +296,7 @@ async function requestPackageProfile(uid) {
 }
 
 export async function verifyFreeFireUid(uidInput) {
+  const startedAt = Date.now();
   const uid = sanitizeUid(uidInput);
 
   if (!uid) {
@@ -293,7 +309,7 @@ export async function verifyFreeFireUid(uidInput) {
 
   const packageResult = await requestPackageProfile(uid);
   if (packageResult) {
-    return packageResult;
+    return buildSuccessResponse(packageResult, packageResult.provider || "primary", startedAt);
   }
 
   const primary = buildProviderConfig("PRIMARY");
@@ -301,12 +317,12 @@ export async function verifyFreeFireUid(uidInput) {
 
   const primaryResult = await requestProvider(primary, uid);
   if (primaryResult) {
-    return primaryResult;
+    return buildSuccessResponse(primaryResult, primaryResult.provider || "primary", startedAt);
   }
 
   const fallbackResult = await requestProvider(fallback, uid);
   if (fallbackResult) {
-    return fallbackResult;
+    return buildSuccessResponse(fallbackResult, fallbackResult.provider || "fallback", startedAt);
   }
 
   return {
