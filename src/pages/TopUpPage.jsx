@@ -59,6 +59,7 @@ function createUidVerificationState() {
         provider: null,
         verifiedUid: "",
         player: null,
+        meta: null,
     };
 }
 export function TopUpPage() {
@@ -208,6 +209,7 @@ export function TopUpPage() {
                     provider: result.provider || "primary",
                     verifiedUid: nextUid,
                     player: result.player,
+                    meta: result.meta || null,
                 });
                 toast.success("UID verified successfully.");
                 return;
@@ -553,7 +555,7 @@ export function TopUpPage() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="text-lg font-black text-slate-950">{uidVerification.player.name}</p>
                                 <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700">
-                                  Verified via {uidVerification.provider || "primary"}
+                                  Live verified via {uidVerification.provider || "primary"}
                                 </span>
                               </div>
                               <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
@@ -571,6 +573,12 @@ export function TopUpPage() {
                                 </p>
                                 <p>
                                   <span className="font-semibold text-slate-950">Guild:</span> {uidVerification.player.guild || "N/A"}
+                                </p>
+                                <p>
+                                  <span className="font-semibold text-slate-950">Synced:</span> {uidVerification.meta?.fetchedAt ? new Date(uidVerification.meta.fetchedAt).toLocaleString() : "Now"}
+                                </p>
+                                <p>
+                                  <span className="font-semibold text-slate-950">Latency:</span> {uidVerification.meta?.durationMs ? `${uidVerification.meta.durationMs}ms` : "N/A"}
                                 </p>
                               </div>
                             </div>

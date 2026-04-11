@@ -120,7 +120,7 @@ const server = createServer(async (req, res) => {
 
     try {
       const body = await readRequestBody(req);
-      const uid = typeof body.uid === "string" ? body.uid : "";
+      const uid = typeof body.uid === "string" || typeof body.uid === "number" ? String(body.uid) : "";
       const result = await verifyFreeFireUid(uid);
       sendJson(res, result.success ? 200 : 400, result);
     } catch {
